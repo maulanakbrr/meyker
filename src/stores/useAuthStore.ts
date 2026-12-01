@@ -5,13 +5,15 @@ export interface AuthState {
   user: any | null
   loadingAuth: boolean
   isDemoMode: boolean
-  userPhoneNumber: string | null
+  telegramChatId: string | null
+  telegramUsername: string | null
   googleSheetsId: string | null
 
   setUser: (user: any | null) => void
   setLoadingAuth: (loading: boolean) => void
   setIsDemoMode: (isDemo: boolean) => void
-  setUserPhoneNumber: (phone: string | null) => void
+  setTelegramChatId: (chatId: string | null) => void
+  setTelegramUsername: (username: string | null) => void
   setGoogleSheetsId: (sheetsId: string | null) => void
   signOut: () => Promise<void>
 }
@@ -20,13 +22,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   loadingAuth: true,
   isDemoMode: false,
-  userPhoneNumber: null,
+  telegramChatId: null,
+  telegramUsername: null,
   googleSheetsId: null,
 
   setUser: (user) => set({ user }),
   setLoadingAuth: (loadingAuth) => set({ loadingAuth }),
   setIsDemoMode: (isDemoMode) => set({ isDemoMode }),
-  setUserPhoneNumber: (userPhoneNumber) => set({ userPhoneNumber }),
+  setTelegramChatId: (telegramChatId) => set({ telegramChatId }),
+  setTelegramUsername: (telegramUsername) => set({ telegramUsername }),
   setGoogleSheetsId: (googleSheetsId) => set({ googleSheetsId }),
 
   signOut: async () => {
@@ -39,7 +43,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({
       user: null,
       isDemoMode: false,
-      userPhoneNumber: null,
+      telegramChatId: null,
+      telegramUsername: null,
       googleSheetsId: null,
     })
   },

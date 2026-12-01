@@ -1,7 +1,8 @@
-export interface ParsedWhatsAppMessage {
+export interface ParsedTelegramMessage {
   amount: number
   type: 'INCOME' | 'EXPENSE'
   categoryHint?: string
+  tags: string[]
   paymentMethod?: 'CASH' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET'
   note: string
   rawText: string
@@ -23,28 +24,32 @@ const INCOME_KEYWORDS = [
   'penjualan',
 ]
 
-const PAYMENT_METHOD_MAP: Array<{ keywords: string[]; method: 'CASH' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET' }> = [
+const PAYMENT_METHOD_MAP: Array<{
+  keywords: string[]
+  method: 'CASH' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET'
+}> = [
   { keywords: ['gopay', 'ovo', 'dana', 'shopeepay', 'linkaja', 'ewallet', 'e-wallet', 'qris'], method: 'E_WALLET' },
   { keywords: ['transfer', 'bank', 'bca', 'mandiri', 'bri', 'bni', 'cimb', 'rek', 'rekening'], method: 'BANK_TRANSFER' },
   { keywords: ['cc', 'credit', 'kartu kredit', 'credit card'], method: 'CREDIT_CARD' },
   { keywords: ['cash', 'tunai'], method: 'CASH' },
 ]
 
-export function parseWhatsAppText(text: string): ParsedWhatsAppMessage {
+/**
+ * Parse natural language Telegram messages such as:
+ * - "50k lunch #food #hangout"
+ * - "1.5jt gaji freelance #income #client-a via transfer"
+ */
+export function parseTelegramText(text: string): ParsedTelegramMessage {
   const cleanText = text.trim()
   if (!cleanText) {
-    throw new Error('Empty WhatsApp message text')
+    throw new Error('Empty Telegram message text')
   }
 
   let amount = 0
   let matchedAmountString = ''
 
-  // 1. Regex patterns for currency & amounts
-  // Pattern 1: 50k, 50rb, 50.5k, 1.5m, 1,5jt, 2 juta, 50 ribu
   const multiplierRegex = /(\b\d+(?:[.,]\d+)?)\s*(k|rb|ribu|m|jt|juta)\b/i
-  // Pattern 2: Rp 50.000, IDR 50,000, Rp50000
   const currencyPrefixRegex = /(?:rp|idr)\.?\s*([\d.,]+)/i
-  // Pattern 3: Standalone numbers (e.g. 5, 50, 50000, 150.000)
   const standaloneNumberRegex = /\b(\d{1,3}(?:[.,]\d{3})+|\d{1,10})\b/
 
   const multMatch = cleanText.match(multiplierRegex)
@@ -77,21 +82,24 @@ export function parseWhatsAppText(text: string): ParsedWhatsAppMessage {
     throw new Error(`Unable to extract valid transaction amount from message: "${text}"`)
   }
 
-  // 2. Extract Hashtags for Category Hints
-  const hashtagMatch = cleanText.match(/#(\w+)/)
-  let categoryHint = hashtagMatch ? hashtagMatch[1] : undefined
+  // Extract all hashtags (#tag or #my-tag)
+  const hashtagMatches = Array.from(cleanText.matchAll(/#([\w-]+)/g))
+  const tags = Array.from(
+    new Set(hashtagMatches.map((m) => m[1].trim().toLowerCase()).filter(Boolean))
+  )
+  const categoryHint = tags.length > 0 ? tags[0] : undefined
 
-  // 3. Determine Type (INCOME vs EXPENSE)
+  // Determine Type (INCOME vs EXPENSE)
   const lowerText = cleanText.toLowerCase()
   let type: 'INCOME' | 'EXPENSE' = 'EXPENSE'
   if (
     INCOME_KEYWORDS.some((kw) => lowerText.includes(kw)) ||
-    (categoryHint && INCOME_KEYWORDS.some((kw) => categoryHint!.toLowerCase().includes(kw)))
+    tags.some((t) => INCOME_KEYWORDS.some((kw) => t.includes(kw)))
   ) {
     type = 'INCOME'
   }
 
-  // 4. Payment Method Hint
+  // Payment Method Hint
   let paymentMethod: 'CASH' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET' | undefined
   for (const item of PAYMENT_METHOD_MAP) {
     if (item.keywords.some((kw) => lowerText.includes(kw))) {
@@ -100,25 +108,71 @@ export function parseWhatsAppText(text: string): ParsedWhatsAppMessage {
     }
   }
 
-  // 5. Clean Note extraction (remove matched amount string and hashtags)
+  // Clean Note extraction (remove matched amount string and hashtags)
   let note = cleanText
   if (matchedAmountString) {
     note = note.replace(matchedAmountString, '')
   }
-  note = note.replace(/#\w+/g, '').replace(/^(rp|idr)\.?\s*/i, '').trim()
-  // Collapse multiple spaces to single space and remove leading/trailing punctuation/spaces
+  note = note.replace(/#[\w-]+/g, '').replace(/^(rp|idr)\.?\s*/i, '').trim()
   note = note.replace(/\s+/g, ' ').replace(/^[-:\s]+|[-:\s]+$/g, '').trim()
 
   if (!note) {
-    note = type === 'INCOME' ? 'WhatsApp Income Entry' : 'WhatsApp Expense Entry'
+    note = type === 'INCOME' ? 'Telegram Income Entry' : 'Telegram Expense Entry'
   }
 
   return {
     amount,
     type,
     categoryHint,
+    tags,
     paymentMethod,
     note,
     rawText: text,
   }
+}
+
+export function formatTelegramCurrency(amount: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount)
+}
+
+export function formatTelegramTransactionReply(tx: {
+  amount: number
+  type: 'INCOME' | 'EXPENSE'
+  categoryName: string
+  paymentMethod: string
+  note: string
+  tags?: string[]
+  source: string
+  engineNotice?: string
+}): string {
+  const emoji = tx.type === 'INCOME' ? '🟢' : '🔴'
+  const sign = tx.type === 'INCOME' ? '+' : '-'
+  const formattedAmt = formatTelegramCurrency(tx.amount)
+
+  const lines = [
+    `${emoji} *Meyker Transaction Logged!*`,
+    '',
+    `*Amount:* ${sign} ${formattedAmt}`,
+    `*Type:* ${tx.type}`,
+    `*Category:* ${tx.categoryName}`,
+    `*Payment:* ${tx.paymentMethod.replace('_', ' ')}`,
+    `*Note:* ${tx.note}`,
+  ]
+
+  if (tx.tags && tx.tags.length > 0) {
+    lines.push(`*Tags:* ${tx.tags.map((t) => `#${t}`).join(' ')}`)
+  }
+
+  lines.push(`*Source:* ${tx.source}`)
+
+  if (tx.engineNotice) {
+    lines.push('', `⚠️ _${tx.engineNotice}_`)
+  }
+
+  return lines.join('\n')
 }
