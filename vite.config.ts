@@ -12,6 +12,34 @@ function telegramWebhookPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url || ''
+        if (url.startsWith('/api/advisor')) {
+          if (req.method === 'POST') {
+            let bodyStr = ''
+            req.on('data', (chunk) => {
+              bodyStr += chunk.toString()
+            })
+            req.on('end', async () => {
+              try {
+                const payload = JSON.parse(bodyStr || '{}')
+                const { generateAISpendingAdvice } = await import('./src/lib/aiAdvisor')
+                const advice = await generateAISpendingAdvice({
+                  transactions: payload.transactions || [],
+                  categories: payload.categories || [],
+                  recurringRules: payload.recurringRules || [],
+                  savingsGoals: payload.savingsGoals || [],
+                })
+                res.statusCode = 200
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify(advice))
+              } catch (err: any) {
+                console.error('Error in AI Advisor middleware:', err)
+                res.statusCode = 500
+                res.end(JSON.stringify({ error: err.message || err }))
+              }
+            })
+            return
+          }
+        }
         if (url.startsWith('/api/telegram')) {
           if (req.method === 'POST') {
             let bodyStr = ''

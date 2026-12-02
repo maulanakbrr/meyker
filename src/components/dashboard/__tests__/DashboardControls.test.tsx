@@ -35,6 +35,7 @@ describe('DashboardControls', () => {
     const handleOpenRecurring = vi.fn()
     const handleOpenBudget = vi.fn()
     const handleOpenSavingsGoal = vi.fn()
+    const handleOpenAIAdvisor = vi.fn()
 
     render(
       <DashboardControls
@@ -50,10 +51,14 @@ describe('DashboardControls', () => {
         onOpenRecurringModal={handleOpenRecurring}
         onOpenBudgetModal={handleOpenBudget}
         onOpenSavingsGoalModal={handleOpenSavingsGoal}
+        onOpenAIAdvisorModal={handleOpenAIAdvisor}
       />
     )
 
     // Direct Buttons
+    fireEvent.click(screen.getByRole('button', { name: /ai advisor/i }))
+    expect(handleOpenAIAdvisor).toHaveBeenCalledTimes(1)
+
     fireEvent.click(screen.getByRole('button', { name: /scan receipt/i }))
     expect(handleOpenReceipt).toHaveBeenCalledTimes(1)
 

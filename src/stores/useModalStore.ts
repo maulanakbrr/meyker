@@ -12,6 +12,7 @@ export type ModalType =
   | 'SAVINGS_GOAL'
   | 'RECURRING_TRANSACTION'
   | 'GOOGLE_SHEETS'
+  | 'AI_ADVISOR'
   | null
 
 export interface ModalPayload {

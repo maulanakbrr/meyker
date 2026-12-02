@@ -2,10 +2,11 @@ import { Bot, InlineKeyboard, type Context } from 'grammy'
 import { serviceRoleSupabase } from './serviceRoleSupabase'
 import { parseTelegramText, formatTelegramTransactionReply, formatTelegramCurrency } from './telegramParser'
 import { processReceiptImageWithGemini } from './geminiOcr'
+import { generateAISpendingAdvice } from './aiAdvisor'
 import { calculateDashboardStats, calculateCategoryBudgets } from './dashboardUtils'
 import { getDateRangeForPreset, type DatePreset } from './dateUtils'
 import { DEFAULT_CATEGORIES } from '../db/schema'
-import type { Transaction, Category, PaymentMethod } from '../types'
+import type { Transaction, Category, PaymentMethod, RecurringTransaction, SavingsGoal } from '../types'
 
 export interface PendingReceiptDraft {
   id: string
@@ -269,6 +270,7 @@ export function createTelegramBot(token: string): Bot {
           `/saldo — Ringkasan saldo (bisa: \`/saldo 3bulan\`, \`/saldo tahun\`, \`/saldo semua\`)`,
           `/budget — Cek status anggaran per kategori`,
           `/rekap — Rekap transaksi 7 hari terakhir`,
+          `/advisor — Analisis AI & proyeksi arus kas 30 hari`,
           `/batal — Hapus transaksi terakhir`,
         ].join('\n'),
         { parse_mode: 'Markdown' }
@@ -402,6 +404,82 @@ export function createTelegramBot(token: string): Bot {
       `🗑️ Transaksi terakhir berhasil dibatalkan:\n• *${latestTx.note || latestTx.type}* (${formatTelegramCurrency(Number(latestTx.amount))})`,
       { parse_mode: 'Markdown' }
     )
+  })
+
+  // /advisor command - on-demand AI Spending Advisor & Cashflow Forecast
+  bot.command('advisor', async (ctx: Context) => {
+    const user = await getLinkedUser(String(ctx.chat?.id || ''))
+    if (!user) {
+      await ctx.reply('⚠️ Akun belum terhubung. Hubungkan lewat Dashboard Meyker → More → Telegram Bot.')
+      return
+    }
+
+    await ctx.reply('🧠 Menganalisis data keuangan Anda dengan AI Advisor...')
+
+    const [{ transactions, categories }, { data: recData }, { data: goalData }] = await Promise.all([
+      fetchUserTransactionsAndCategories(user.id),
+      serviceRoleSupabase.from('recurring_transactions').select('*').eq('user_id', user.id),
+      serviceRoleSupabase.from('savings_goals').select('*').eq('user_id', user.id),
+    ])
+
+    const recurringRules: RecurringTransaction[] = (recData || []).map((r: any) => ({
+      id: r.id,
+      userId: r.user_id,
+      title: r.title,
+      amount: Number(r.amount),
+      type: r.type,
+      categoryId: r.category_id,
+      paymentMethod: r.payment_method,
+      frequency: r.frequency,
+      startDate: r.start_date,
+      nextDueDate: r.next_due_date,
+      isActive: r.is_active,
+    }))
+
+    const savingsGoals: SavingsGoal[] = (goalData || []).map((g: any) => ({
+      id: g.id,
+      userId: g.user_id,
+      name: g.name,
+      targetAmount: Number(g.target_amount),
+      currentAmount: Number(g.current_amount),
+      color: g.color,
+      icon: g.icon,
+      targetDate: g.target_date,
+    }))
+
+    const advice = await generateAISpendingAdvice({
+      transactions,
+      categories,
+      recurringRules,
+      savingsGoals,
+    })
+
+    const scoreEmoji = advice.healthScore >= 80 ? '🟢' : advice.healthScore >= 55 ? '🟡' : '🔴'
+    const forecastSign = advice.projectedEndMonthBalance >= 0 ? '+' : ''
+
+    const lines = [
+      `✨ *Meyker AI Financial Advisor*`,
+      '',
+      `${scoreEmoji} *Health Score:* ${advice.healthScore}/100 (${advice.healthLabel})`,
+      `📌 *Ringkasan:* ${advice.headline}`,
+      '',
+      `📈 *Proyeksi 30 Hari:* ${forecastSign}${formatTelegramCurrency(advice.projectedEndMonthBalance)}`,
+      advice.forecastSummary ? `_${advice.forecastSummary}_` : '',
+    ]
+
+    if (advice.anomalies.length > 0) {
+      lines.push('', '⚠️ *Perhatian & Anomali:*')
+      advice.anomalies.forEach((a) => lines.push(`• ${a}`))
+    }
+
+    if (advice.actionableTips.length > 0) {
+      lines.push('', '💡 *Saran Penghematan:*')
+      advice.actionableTips.forEach((t) => lines.push(`• ${t}`))
+    }
+
+    lines.push('', `_Engine: ${advice.engine === 'GEMINI' ? 'Google Gemini AI' : 'Local Analytics'}_`)
+
+    await ctx.reply(lines.filter(Boolean).join('\n'), { parse_mode: 'Markdown' })
   })
 
   // Photo Receipt OCR with Inline Keyboard Confirmation

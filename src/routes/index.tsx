@@ -24,6 +24,7 @@ import { GoogleSheetsSyncModal } from '../components/dashboard/GoogleSheetsSyncM
 import { supabase } from '../lib/supabase'
 import { RecurringTransactionCard } from '../components/dashboard/RecurringTransactionCard'
 import { RecurringTransactionModal } from '../components/dashboard/RecurringTransactionModal'
+import { AIAdvisorModal } from '../components/dashboard/AIAdvisorModal'
 
 import { useModalStore } from '../stores'
 
@@ -236,6 +237,15 @@ export function DashboardPage() {
         targetRule={modalStore.activeModal === 'RECURRING_TRANSACTION' ? modalStore.targetRule : dashboard.targetEditRule}
         onSubmit={dashboard.handleCreateRecurringRule}
         onUpdate={dashboard.handleUpdateRecurringRule}
+      />
+
+      <AIAdvisorModal
+        isOpen={modalStore.activeModal === 'AI_ADVISOR'}
+        onClose={() => modalStore.closeModal()}
+        transactions={dashboard.transactions}
+        categories={dashboard.categories}
+        recurringRules={dashboard.recurringRules}
+        savingsGoals={dashboard.savingsGoals}
       />
     </div>
   )

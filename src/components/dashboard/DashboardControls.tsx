@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   MoreHorizontal,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover'
@@ -33,6 +34,7 @@ interface DashboardControlsProps {
   onOpenSavingsGoalModal?: () => void
   onOpenRecurringModal?: () => void
   onOpenGoogleSheetsModal?: () => void
+  onOpenAIAdvisorModal?: () => void
 }
 
 export function DashboardControls({
@@ -48,6 +50,7 @@ export function DashboardControls({
   onOpenSavingsGoalModal,
   onOpenRecurringModal,
   onOpenGoogleSheetsModal,
+  onOpenAIAdvisorModal,
 }: DashboardControlsProps) {
   const [dataSyncOpen, setDataSyncOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -63,6 +66,7 @@ export function DashboardControls({
   const handleOpenSavingsGoal = onOpenSavingsGoalModal ?? (() => modalStore.openSavingsGoal('CREATE'))
   const handleOpenRecurring = onOpenRecurringModal ?? (() => modalStore.openRecurring())
   const handleOpenGoogleSheets = onOpenGoogleSheetsModal ?? (() => modalStore.openModal('GOOGLE_SHEETS'))
+  const handleOpenAIAdvisor = onOpenAIAdvisorModal ?? (() => modalStore.openModal('AI_ADVISOR'))
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 sm:p-5 rounded-2xl border border-white/10">
@@ -234,7 +238,18 @@ export function DashboardControls({
           </PopoverContent>
         </Popover>
 
-        {/* 3. Direct Quick Input: Scan Receipt */}
+        {/* 3. Direct Quick Input: AI Advisor */}
+        <Button
+          onClick={handleOpenAIAdvisor}
+          variant="outline"
+          size="sm"
+          leftIcon={<Sparkles className="w-3.5 h-3.5 text-violet-400" />}
+          className="bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 border-violet-500/30 h-9 text-xs"
+        >
+          AI Advisor
+        </Button>
+
+        {/* 4. Direct Quick Input: Scan Receipt */}
         <Button
           onClick={handleOpenReceipt}
           variant="outline"
