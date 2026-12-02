@@ -1,3 +1,27 @@
+# 🎉 What's New in Meyker! (Version 0.5.0)
+
+Welcome to Meyker v0.5.0! This release introduces seamless Telegram Bot automation, granular `#tag` tracking with smart autocomplete, and an on-demand AI Spending Advisor powered by Google Gemini.
+
+Here is everything new in this release:
+
+### ✈️ Telegram Bot Automation (Instant Chat Logging)
+Log your daily expenses and check budgets straight from Telegram—no extra fees or complicated setup!
+* **One-Click Pairing:** Connect your Telegram account in seconds from *More → Telegram Bot*.
+* **Natural Language + Tags:** Send messages like `45k kopi susu #food #nongkrong` and Meyker automatically categorizes and tags it.
+* **Receipt OCR with Interactive Buttons:** Snap a photo of any receipt and confirm, switch type, or cancel using inline buttons.
+* **Quick Commands:** Check your balance across periods (`/saldo`, `/saldo 3bulan`, `/saldo tahun`), inspect budgets (`/budget`), view weekly recaps (`/rekap`), or undo the last entry (`/batal`).
+
+### 🏷️ Transaction Tags & Autocomplete (`#tag`)
+* **Flexible Tagging:** Add custom `#tags` to any transaction in the web modal with instant autocomplete suggestions from your history.
+* **Click-to-Filter:** Click any `#tag` badge in your transaction list or search `#tag` directly to filter related expenses.
+
+### 🤖 On-Demand AI Spending Advisor & Cashflow Forecast
+* **Financial Health Score (1–100):** Get an instant AI-powered review of your 30-day spending habits, budget alerts, and anomalies.
+* **30-Day Cashflow Forecast:** See your projected net balance based on recent trends and active recurring subscriptions.
+* **Available Everywhere:** Trigger it anytime via the **AI Advisor** button on the dashboard or `/advisor` in Telegram.
+
+---
+
 # 🎉 What's New in Meyker! (Version 0.4.0)
 
 Welcome to Meyker v0.4.0! In this update, we’ve completely overhauled the toolbar experience, introduced an interactive Demo Mode showcase, and supercharged the app's responsiveness behind the scenes.

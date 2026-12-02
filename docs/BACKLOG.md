@@ -49,24 +49,24 @@ This document tracks future feature ideas, operational notes, and roadmap items.
 
 ---
 
-## 🚀 Phase 5: Telegram Automation, Granular Tagging & AI Financial Advisor (Planned Scope)
-- [ ] **Telegram Bot Automation Engine (Clean WhatsApp Replacement)**:
-  - [ ] Deprecate and remove WhatsApp modules (`whatsappAdapter`, `whatsappWebhookService`, Twilio/Qiscus dependencies).
-  - [ ] Implement `grammY` Telegram bot integration via webhook endpoint (`/api/telegram`).
-  - [ ] One-click account pairing via deep link (`https://t.me/MeykerBot?start=bind_<TOKEN>`).
-  - [ ] Natural language transaction logging with hashtag support (e.g., `"45k kopi susu #nongkrong"`).
-  - [ ] Instant receipt scanning (Google Gemini Vision OCR) with interactive Inline Keyboard confirmation (`[Simpan]`, `[Ubah Kategori]`, `[Batal]`).
-  - [ ] Quick command suite: `/saldo` (current balance & monthly summary), `/budget` (category spending health), `/rekap` (weekly/monthly digest), and `/batal` (undo last entry).
-- [ ] **Transaction Tags & Granular Labels (`#tag`)**:
-  - [ ] Database migration: Add `tags: text[]` column with PostgreSQL GIN index on `transactions` table.
-  - [ ] Smart tag input with autocomplete from user's transaction history in `AddTransactionModal`.
-  - [ ] Tag badges display in transaction list table.
-  - [ ] Multi-tag filtering support in `DashboardControls` and `useFilterStore`.
-- [ ] **On-Demand AI Spending Advisor & Cashflow Forecast (Google Gemini)**:
-  - [ ] Data synthesis engine aggregating 30–90 days of transactions, category budgets, and recurring rules.
-  - [ ] Google Gemini Flash structured output generator delivering financial health score (1–100), anomaly detection, actionable savings advice, and 30-day cashflow forecast.
-  - [ ] Web dashboard "AI Financial Advisor" interactive card/modal.
-  - [ ] Telegram bot on-demand command `/advisor` delivering formatted advice directly to chat.
+## 🚀 Phase 5: Telegram Automation, Granular Tagging & AI Financial Advisor (Completed)
+- [x] **Telegram Bot Automation Engine (Clean WhatsApp Replacement)**:
+  - [x] Deprecate and remove WhatsApp modules (`whatsappAdapter`, `whatsappWebhookService`, Twilio/Qiscus dependencies).
+  - [x] Implement `grammY` Telegram bot integration via webhook endpoint (`/api/telegram`).
+  - [x] One-click account pairing via deep link (`https://t.me/MeykerBot?start=bind_<TOKEN>`).
+  - [x] Natural language transaction logging with hashtag support (e.g., `"45k kopi susu #nongkrong"`).
+  - [x] Instant receipt scanning (Google Gemini Vision OCR) with interactive Inline Keyboard confirmation (`[Simpan]`, `[Ubah Tipe]`, `[Batalkan]`).
+  - [x] Quick command suite: `/saldo` (with period sub-commands & inline keyboard), `/budget` (category spending health), `/rekap` (weekly/monthly digest), `/advisor` (AI review), and `/batal` (undo last entry).
+- [x] **Transaction Tags & Granular Labels (`#tag`)**:
+  - [x] Database migration: Add `tags: text[]` column with PostgreSQL GIN index on `transactions` table.
+  - [x] Smart tag input with autocomplete from user's transaction history in `AddTransactionModal`.
+  - [x] Tag badges display in transaction list table.
+  - [x] Multi-tag filtering support in `TransactionList` and `useFilterStore`.
+- [x] **On-Demand AI Spending Advisor & Cashflow Forecast (Google Gemini)**:
+  - [x] Data synthesis engine aggregating 30–90 days of transactions, category budgets, and recurring rules.
+  - [x] Google Gemini Flash structured output generator delivering financial health score (1–100), anomaly detection, actionable savings advice, and 30-day cashflow forecast (with deterministic local fallback).
+  - [x] Web dashboard "AI Financial Advisor" interactive modal & toolbar trigger (`AIAdvisorModal`).
+  - [x] Telegram bot on-demand command `/advisor` delivering formatted advice directly to chat.
 
 ---
 

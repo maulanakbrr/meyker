@@ -69,7 +69,7 @@
   - Centralize dialog management with `useModalStore` to replace prop-drilled modal toggles and consolidate 12+ dashboard control callbacks.
   - Decompose monolithic business logic in `useDashboard.ts` into domain stores (`useAuthStore`, `useFilterStore`, `useFinanceStore`).
 
-### Phase 5: Telegram Automation, Granular Tagging & AI Financial Advisor (Current Scope)
+### Phase 5: Telegram Automation, Granular Tagging & AI Financial Advisor (Completed)
 - **Telegram Bot Automation Engine**:
   - Clean replacement of WhatsApp/Twilio integration with Telegram Bot API (`grammY`).
   - Zero-friction one-click account pairing via deep link (`/start bind_<token>`).
