@@ -17,6 +17,23 @@ import {
 } from '../lib/mockData'
 import { calculateNextDueDate, getDueRecurringRules } from '../lib/recurringUtils'
 
+function readLocalStorage<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function writeLocalStorage(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // ignore storage quota / SSR errors
+  }
+}
+
 export interface FinanceState {
   categories: Category[]
   transactions: Transaction[]
@@ -140,26 +157,21 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   },
 
   loadLocalFallback: () => {
-    try {
-      const localGoals = localStorage.getItem('meyker_savings_goals')
-      if (localGoals) {
-        set({ savingsGoals: JSON.parse(localGoals) })
-      }
-      const localRules = localStorage.getItem('meyker_recurring_rules')
-      if (localRules) {
-        set({ recurringRules: JSON.parse(localRules) })
-      }
-      const localBudgets = localStorage.getItem('meyker_category_budgets')
-      if (localBudgets) {
-        const map: Record<string, number> = JSON.parse(localBudgets)
-        set((state) => ({
-          categories: state.categories.map((c) =>
-            map[c.id] !== undefined ? { ...c, monthlyBudget: map[c.id] } : c
-          ),
-        }))
-      }
-    } catch (e) {
-      // ignore JSON parse error
+    const localGoals = readLocalStorage<SavingsGoal[]>('meyker_savings_goals')
+    if (localGoals) {
+      set({ savingsGoals: localGoals })
+    }
+    const localRules = readLocalStorage<RecurringTransaction[]>('meyker_recurring_rules')
+    if (localRules) {
+      set({ recurringRules: localRules })
+    }
+    const localBudgets = readLocalStorage<Record<string, number>>('meyker_category_budgets')
+    if (localBudgets) {
+      set((state) => ({
+        categories: state.categories.map((c) =>
+          localBudgets[c.id] !== undefined ? { ...c, monthlyBudget: localBudgets[c.id] } : c
+        ),
+      }))
     }
   },
 
@@ -214,9 +226,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
           createdAt: g.created_at,
         }))
         set({ savingsGoals: formattedGoals })
-        try {
-          localStorage.setItem('meyker_savings_goals', JSON.stringify(formattedGoals))
-        } catch (e) {}
+        writeLocalStorage('meyker_savings_goals', formattedGoals)
       }
 
       // 3. Fetch Recurring Transactions
@@ -245,9 +255,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
           createdAt: r.created_at,
         }))
         set({ recurringRules: formattedRules })
-        try {
-          localStorage.setItem('meyker_recurring_rules', JSON.stringify(formattedRules))
-        } catch (e) {}
+        writeLocalStorage('meyker_recurring_rules', formattedRules)
       }
 
       // 4. Fetch Transactions
@@ -496,7 +504,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
       nextCategories.forEach((c) => {
         if (c.monthlyBudget) budgetMap[c.id] = c.monthlyBudget
       })
-      localStorage.setItem('meyker_category_budgets', JSON.stringify(budgetMap))
+      writeLocalStorage('meyker_category_budgets', budgetMap)
     } catch (e) {}
 
     if (userId && !isDemoMode) {
@@ -521,9 +529,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
 
     set((state) => {
       const next = [newGoal, ...state.savingsGoals]
-      try {
-        localStorage.setItem('meyker_savings_goals', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_savings_goals', next)
       return { savingsGoals: next }
     })
 
@@ -545,9 +551,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
       if (data) {
         set((state) => {
           const next = state.savingsGoals.map((g) => (g.id === newGoal.id ? { ...g, id: data.id } : g))
-          try {
-            localStorage.setItem('meyker_savings_goals', JSON.stringify(next))
-          } catch (e) {}
+          writeLocalStorage('meyker_savings_goals', next)
           return { savingsGoals: next }
         })
       }
@@ -565,9 +569,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
         }
         return g
       })
-      try {
-        localStorage.setItem('meyker_savings_goals', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_savings_goals', next)
       return { savingsGoals: next }
     })
 
@@ -582,9 +584,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   updateSavingsGoal: async (goalId, fields, userId, isDemoMode) => {
     set((state) => {
       const next = state.savingsGoals.map((g) => (g.id === goalId ? { ...g, ...fields } : g))
-      try {
-        localStorage.setItem('meyker_savings_goals', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_savings_goals', next)
       return { savingsGoals: next }
     })
 
@@ -596,9 +596,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   deleteSavingsGoal: async (goalId, userId, isDemoMode) => {
     set((state) => {
       const next = state.savingsGoals.filter((g) => g.id !== goalId)
-      try {
-        localStorage.setItem('meyker_savings_goals', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_savings_goals', next)
       return { savingsGoals: next }
     })
 
@@ -625,9 +623,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
 
     set((state) => {
       const next = [newRule, ...state.recurringRules]
-      try {
-        localStorage.setItem('meyker_recurring_rules', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_recurring_rules', next)
       return { recurringRules: next }
     })
 
@@ -652,9 +648,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
       if (data) {
         set((state) => {
           const next = state.recurringRules.map((r) => (r.id === newRule.id ? { ...r, id: data.id } : r))
-          try {
-            localStorage.setItem('meyker_recurring_rules', JSON.stringify(next))
-          } catch (e) {}
+          writeLocalStorage('meyker_recurring_rules', next)
           return { recurringRules: next }
         })
       }
@@ -675,9 +669,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
             }
           : r
       )
-      try {
-        localStorage.setItem('meyker_recurring_rules', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_recurring_rules', next)
       return { recurringRules: next }
     })
 
@@ -699,9 +691,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     const nextActive = !currentActive
     set((state) => {
       const next = state.recurringRules.map((r) => (r.id === ruleId ? { ...r, isActive: nextActive } : r))
-      try {
-        localStorage.setItem('meyker_recurring_rules', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_recurring_rules', next)
       return { recurringRules: next }
     })
 
@@ -713,9 +703,7 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   deleteRecurringRule: async (ruleId, userId, isDemoMode) => {
     set((state) => {
       const next = state.recurringRules.filter((r) => r.id !== ruleId)
-      try {
-        localStorage.setItem('meyker_recurring_rules', JSON.stringify(next))
-      } catch (e) {}
+      writeLocalStorage('meyker_recurring_rules', next)
       return { recurringRules: next }
     })
 

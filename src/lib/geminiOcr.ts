@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai'
+import { createGeminiClient, GEMINI_MODELS } from './geminiClient'
 
 export interface ExtractedReceiptData {
   amount: number
@@ -33,14 +33,6 @@ Extract the following financial details and return ONLY a valid JSON object matc
 }
 
 Do not include any explanation or markdown text other than the JSON object itself.`
-
-const MODELS_TO_TRY = [
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite',
-  'gemini-1.5-flash',
-  'gemini-1.5-flash-8b',
-  'gemini-1.5-pro',
-]
 
 export async function processReceiptImageWithGemini(
   imageBufferOrBase64: any,
@@ -99,18 +91,14 @@ export async function processReceiptImageWithGemini(
 }
 
 async function runGeminiOcr(base64Data: string, mimeType: string): Promise<ExtractedReceiptData> {
-  const apiKey =
-    (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GEMINI_API_KEY : '') ||
-    (typeof process !== 'undefined' && process.env ? process.env.GEMINI_API_KEY : '')
-
-  if (!apiKey) {
+  const ai = createGeminiClient()
+  if (!ai) {
     throw new Error('GEMINI_API_KEY is not configured.')
   }
 
-  const ai = new GoogleGenAI({ apiKey })
   let lastError: any = null
 
-  for (const modelName of MODELS_TO_TRY) {
+  for (const modelName of GEMINI_MODELS) {
     try {
       console.log(`[Gemini OCR] Attempting vision scan with model: ${modelName}`)
       const response = await ai.models.generateContent({

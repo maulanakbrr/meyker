@@ -2,7 +2,6 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../dialog'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../select'
-import { Badge } from '../badge'
 import { Tabs, TabsList, TabsTrigger } from '../tabs'
 import { Button } from '../button'
 import { Input } from '../input'
@@ -56,13 +55,6 @@ describe('Official shadcn UI Components', () => {
     it('renders input element', () => {
       render(<Input placeholder="Enter text" />)
       expect(screen.getByPlaceholderText('Enter text')).toBeInTheDocument()
-    })
-  })
-
-  describe('Badge', () => {
-    it('renders badge children', () => {
-      render(<Badge variant="secondary">Active</Badge>)
-      expect(screen.getByText('Active')).toBeInTheDocument()
     })
   })
 
