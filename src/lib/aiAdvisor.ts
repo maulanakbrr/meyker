@@ -1,4 +1,5 @@
-import { GoogleGenAI } from '@google/genai'
+import { createGeminiClient, GEMINI_MODELS } from './geminiClient'
+import { formatCurrency } from './utils'
 import type { Transaction, Category, RecurringTransaction, SavingsGoal } from '../types'
 import { calculateCategoryBudgets } from './dashboardUtils'
 import { getDateRangeForPreset } from './dateUtils'
@@ -44,20 +45,8 @@ export interface AISpendingAdvice {
   engine: 'GEMINI' | 'DETERMINISTIC_FALLBACK'
 }
 
-const MODELS_TO_TRY = [
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite',
-  'gemini-1.5-flash',
-  'gemini-1.5-flash-8b',
-]
-
 function formatIDR(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return formatCurrency(amount, 'IDR')
 }
 
 /**
@@ -308,11 +297,8 @@ export async function generateAISpendingAdvice(input: {
 }): Promise<AISpendingAdvice> {
   const synthesis = synthesizeFinancialData(input)
 
-  const apiKey =
-    (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GEMINI_API_KEY : '') ||
-    (typeof process !== 'undefined' && process.env ? process.env.GEMINI_API_KEY : '')
-
-  if (!apiKey) {
+  const ai = createGeminiClient()
+  if (!ai) {
     return buildDeterministicAdvice(synthesis)
   }
 
@@ -334,9 +320,7 @@ Return ONLY a valid JSON object matching this exact schema (write all text field
 
 Do not include markdown fences or extra commentary outside the JSON.`
 
-  const ai = new GoogleGenAI({ apiKey })
-
-  for (const modelName of MODELS_TO_TRY) {
+  for (const modelName of GEMINI_MODELS.slice(0, 4)) {
     try {
       const response = await ai.models.generateContent({
         model: modelName,

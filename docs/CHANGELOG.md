@@ -5,6 +5,19 @@ All notable changes to the **Meyker Financial Tracker** project will be document
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-02
+
+### ♻️ Changed & Removed (Cleanup & Internal Refactoring)
+- **Removed Unused Code**:
+  - Removed unused `src/components/ui/badge.tsx` UI primitive.
+  - Removed legacy pre-Zustand modal and form compatibility wrappers from `useDashboard.ts` and simplified `src/routes/index.tsx` to read `useModalStore` directly.
+- **Eliminated Duplicate Code**:
+  - Unified IDR currency formatting across `telegramParser.ts` and `aiAdvisor.ts` to use `formatCurrency` from `src/lib/utils.ts`.
+  - Extracted shared Gemini API key resolution and model fallback list into `src/lib/geminiClient.ts` for `geminiOcr.ts` and `aiAdvisor.ts`.
+  - Extracted `readLocalStorage` and `writeLocalStorage` helpers in `useFinanceStore.ts`.
+
+---
+
 ## [0.5.0] - 2026-12-02
 
 ### 🎉 Added (Phase 5: Telegram Automation, Granular Tagging & AI Financial Advisor)

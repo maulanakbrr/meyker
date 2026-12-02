@@ -1,3 +1,5 @@
+import { formatCurrency } from './utils'
+
 export interface ParsedTelegramMessage {
   amount: number
   type: 'INCOME' | 'EXPENSE'
@@ -132,12 +134,7 @@ export function parseTelegramText(text: string): ParsedTelegramMessage {
 }
 
 export function formatTelegramCurrency(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return formatCurrency(amount, 'IDR')
 }
 
 export function formatTelegramTransactionReply(tx: {

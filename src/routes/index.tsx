@@ -106,50 +106,36 @@ export function DashboardPage() {
 
       {/* Modals */}
       <ReceiptUploadModal
-        isOpen={modalStore.activeModal === 'RECEIPT_UPLOAD' || dashboard.showReceiptModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowReceiptModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'RECEIPT_UPLOAD'}
+        onClose={() => modalStore.closeModal()}
         onReceiptExtracted={dashboard.handleReceiptExtracted}
       />
 
       <AddTransactionModal
-        isOpen={modalStore.activeModal === 'ADD_TRANSACTION' || dashboard.showAddTxModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowAddTxModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'ADD_TRANSACTION'}
+        onClose={() => modalStore.closeModal()}
         onSubmit={dashboard.handleCreateTransaction}
         categories={dashboard.categories}
       />
 
       <CategoryManagementModal
-        isOpen={modalStore.activeModal === 'CATEGORY_MANAGEMENT' || dashboard.showCatModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowCatModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'CATEGORY_MANAGEMENT'}
+        onClose={() => modalStore.closeModal()}
         onSubmit={dashboard.handleCreateCategory}
         categories={dashboard.categories}
       />
 
       <ExportModal
-        isOpen={modalStore.activeModal === 'EXPORT' || dashboard.showExportModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowExportModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'EXPORT'}
+        onClose={() => modalStore.closeModal()}
         recordCount={dashboard.filteredTransactions.length}
         onExportExcel={() => {
           exportToExcel(dashboard.filteredTransactions)
           modalStore.closeModal()
-          dashboard.setShowExportModal(false)
         }}
         onExportCSV={() => {
           exportToCSV(dashboard.filteredTransactions)
           modalStore.closeModal()
-          dashboard.setShowExportModal(false)
         }}
         onExportPDF={() => {
           const label = getDateFilterPeriodLabel(dashboard.dateRange)
@@ -160,16 +146,12 @@ export function DashboardPage() {
             label
           )
           modalStore.closeModal()
-          dashboard.setShowExportModal(false)
         }}
       />
 
       <TelegramSettingsModal
-        isOpen={modalStore.activeModal === 'TELEGRAM_SETTINGS' || dashboard.showTelegramModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowTelegramModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'TELEGRAM_SETTINGS'}
+        onClose={() => modalStore.closeModal()}
         telegramChatId={dashboard.telegramChatId}
         telegramUsername={dashboard.telegramUsername}
         userId={dashboard.user.id}
@@ -180,44 +162,32 @@ export function DashboardPage() {
       />
 
       <BankStatementImportModal
-        isOpen={modalStore.activeModal === 'BANK_IMPORT' || dashboard.showBankImportModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowBankImportModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'BANK_IMPORT'}
+        onClose={() => modalStore.closeModal()}
         categories={dashboard.categories}
         onImportTransactions={dashboard.handleImportBankTransactions}
       />
 
       <CategoryBudgetModal
-        isOpen={modalStore.activeModal === 'CATEGORY_BUDGET' || dashboard.showBudgetModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowBudgetModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'CATEGORY_BUDGET'}
+        onClose={() => modalStore.closeModal()}
         categories={dashboard.categories}
         onSaveBudgets={dashboard.handleSaveCategoryBudgets}
       />
 
       <SavingsGoalModal
-        isOpen={modalStore.activeModal === 'SAVINGS_GOAL' || dashboard.showSavingsGoalModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowSavingsGoalModal(false)
-        }}
-        mode={modalStore.activeModal === 'SAVINGS_GOAL' ? modalStore.savingsGoalMode : dashboard.savingsGoalModalMode}
-        targetGoal={modalStore.activeModal === 'SAVINGS_GOAL' ? modalStore.targetGoal : dashboard.targetDepositGoal}
+        isOpen={modalStore.activeModal === 'SAVINGS_GOAL'}
+        onClose={() => modalStore.closeModal()}
+        mode={modalStore.savingsGoalMode}
+        targetGoal={modalStore.targetGoal}
         onCreateGoal={dashboard.handleCreateSavingsGoal}
         onUpdateGoal={dashboard.handleUpdateSavingsGoal}
         onDeleteGoal={dashboard.handleDeleteSavingsGoal}
         onDepositGoal={dashboard.handleDepositSavingsGoal}
       />
       <GoogleSheetsSyncModal
-        isOpen={modalStore.activeModal === 'GOOGLE_SHEETS' || dashboard.showGoogleSheetsModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowGoogleSheetsModal(false)
-        }}
+        isOpen={modalStore.activeModal === 'GOOGLE_SHEETS'}
+        onClose={() => modalStore.closeModal()}
         googleSheetsId={dashboard.googleSheetsId}
         transactions={dashboard.transactions}
         onSaveSheetId={async (newId) => {
@@ -227,14 +197,10 @@ export function DashboardPage() {
       />
 
       <RecurringTransactionModal
-        isOpen={modalStore.activeModal === 'RECURRING_TRANSACTION' || dashboard.showRecurringModal}
-        onClose={() => {
-          modalStore.closeModal()
-          dashboard.setShowRecurringModal(false)
-          dashboard.setTargetEditRule(null)
-        }}
+        isOpen={modalStore.activeModal === 'RECURRING_TRANSACTION'}
+        onClose={() => modalStore.closeModal()}
         categories={dashboard.categories}
-        targetRule={modalStore.activeModal === 'RECURRING_TRANSACTION' ? modalStore.targetRule : dashboard.targetEditRule}
+        targetRule={modalStore.targetRule}
         onSubmit={dashboard.handleCreateRecurringRule}
         onUpdate={dashboard.handleUpdateRecurringRule}
       />
