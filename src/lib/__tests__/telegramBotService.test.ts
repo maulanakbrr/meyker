@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createTelegramBot } from '../telegramBotService'
+import { createTelegramBot, parseSaldoPeriodArg } from '../telegramBotService'
 
 const { mockFrom } = vi.hoisted(() => ({
   mockFrom: vi.fn(),
@@ -171,5 +171,102 @@ describe('telegramBotService', () => {
     expect(outgoing).toHaveLength(1)
     expect(outgoing[0].payload.text).toContain('Meyker Transaction Logged!')
     expect(outgoing[0].payload.text).toContain('#food #hangout')
+  })
+
+  it('parses /saldo period sub-commands and handles /saldo tahun + inline keyboard', async () => {
+    expect(parseSaldoPeriodArg('')).toBe('THIS_MONTH')
+    expect(parseSaldoPeriodArg('3bulan')).toBe('LAST_3_MONTHS')
+    expect(parseSaldoPeriodArg('tahun')).toBe('THIS_YEAR')
+    expect(parseSaldoPeriodArg('semua')).toBe('ALL_TIME')
+    expect(parseSaldoPeriodArg('minggu')).toBe('THIS_WEEK')
+
+    const { bot, outgoing } = createTestBot()
+    const nowIso = new Date().toISOString()
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'profiles') {
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: { id: 'user-uuid-123', full_name: 'Akbar', email: 'akbar@example.com' },
+                error: null,
+              }),
+            }),
+          }),
+        }
+      }
+      if (table === 'categories') {
+        return {
+          select: vi.fn().mockReturnValue({
+            or: vi.fn().mockResolvedValue({
+              data: [{ id: 'cat-1', name: 'Food', type: 'EXPENSE', icon: 'Tag', color: '#fff', is_default: true }],
+              error: null,
+            }),
+          }),
+        }
+      }
+      if (table === 'transactions') {
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    id: 'tx-1',
+                    user_id: 'user-uuid-123',
+                    category_id: 'cat-1',
+                    amount: '100000',
+                    type: 'EXPENSE',
+                    transaction_date: nowIso,
+                    payment_method: 'CASH',
+                    note: 'Coffee',
+                    tags: [],
+                    source: 'TELEGRAM',
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        }
+      }
+      return {}
+    })
+
+    await bot.handleUpdate({
+      update_id: 4,
+      message: {
+        message_id: 13,
+        date: 1700000003,
+        chat: { id: 999888, type: 'private', first_name: 'Akbar' },
+        from: { id: 999888, is_bot: false, first_name: 'Akbar' },
+        text: '/saldo tahun',
+        entities: [{ offset: 0, length: 6, type: 'bot_command' }],
+      },
+    })
+
+    expect(outgoing).toHaveLength(1)
+    expect(outgoing[0].payload.text).toContain('Ringkasan Saldo (Tahun Ini)')
+    expect(outgoing[0].payload.reply_markup).toBeDefined()
+
+    // Simulate inline keyboard button click for 3 Bulan
+    await bot.handleUpdate({
+      update_id: 5,
+      callback_query: {
+        id: 'cb-1',
+        from: { id: 999888, is_bot: false, first_name: 'Akbar' },
+        chat_instance: 'inst-1',
+        data: 'saldo_period:LAST_3_MONTHS',
+        message: {
+          message_id: 14,
+          date: 1700000004,
+          chat: { id: 999888, type: 'private', first_name: 'Akbar' },
+          text: 'Ringkasan Saldo',
+        },
+      },
+    })
+
+    expect(outgoing.some((o) => o.method === 'editMessageText' && o.payload.text.includes('3 Bulan Terakhir'))).toBe(true)
   })
 })

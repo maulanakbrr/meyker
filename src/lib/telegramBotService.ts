@@ -3,7 +3,7 @@ import { serviceRoleSupabase } from './serviceRoleSupabase'
 import { parseTelegramText, formatTelegramTransactionReply, formatTelegramCurrency } from './telegramParser'
 import { processReceiptImageWithGemini } from './geminiOcr'
 import { calculateDashboardStats, calculateCategoryBudgets } from './dashboardUtils'
-import { getDateRangeForPreset } from './dateUtils'
+import { getDateRangeForPreset, type DatePreset } from './dateUtils'
 import { DEFAULT_CATEGORIES } from '../db/schema'
 import type { Transaction, Category, PaymentMethod } from '../types'
 
@@ -130,6 +130,72 @@ async function fetchUserTransactionsAndCategories(userId: string): Promise<{
   return { transactions, categories }
 }
 
+const SALDO_PERIOD_LABELS: Record<DatePreset, string> = {
+  TODAY: 'Hari Ini',
+  YESTERDAY: 'Kemarin',
+  THIS_WEEK: 'Minggu Ini',
+  THIS_MONTH: 'Bulan Ini',
+  LAST_MONTH: 'Bulan Lalu',
+  LAST_3_MONTHS: '3 Bulan Terakhir',
+  THIS_YEAR: 'Tahun Ini',
+  LAST_YEAR: 'Tahun Lalu',
+  ALL_TIME: 'Keseluruhan',
+  CUSTOM: 'Custom',
+}
+
+export function parseSaldoPeriodArg(rawArg: string): DatePreset {
+  const normalized = rawArg.trim().toLowerCase().replace(/[\s_-]+/g, '')
+  if (!normalized || ['bulan', 'bulanini', 'month', 'thismonth'].includes(normalized)) {
+    return 'THIS_MONTH'
+  }
+  if (['hari', 'hariini', 'today'].includes(normalized)) {
+    return 'TODAY'
+  }
+  if (['minggu', 'mingguini', 'week', 'thisweek'].includes(normalized)) {
+    return 'THIS_WEEK'
+  }
+  if (['bulanlalu', 'lastmonth'].includes(normalized)) {
+    return 'LAST_MONTH'
+  }
+  if (['3bulan', '3bln', '3months', 'last3months'].includes(normalized)) {
+    return 'LAST_3_MONTHS'
+  }
+  if (['tahun', 'tahunini', 'year', 'thisyear'].includes(normalized)) {
+    return 'THIS_YEAR'
+  }
+  if (['tahunlalu', 'lastyear'].includes(normalized)) {
+    return 'LAST_YEAR'
+  }
+  if (['semua', 'all', 'alltime'].includes(normalized)) {
+    return 'ALL_TIME'
+  }
+  return 'THIS_MONTH'
+}
+
+function buildSaldoKeyboard(activePreset: DatePreset): InlineKeyboard {
+  const label = (preset: DatePreset, text: string) => (activePreset === preset ? `✓ ${text}` : text)
+  return new InlineKeyboard()
+    .text(label('THIS_MONTH', 'Bulan Ini'), 'saldo_period:THIS_MONTH')
+    .text(label('LAST_3_MONTHS', '3 Bulan'), 'saldo_period:LAST_3_MONTHS')
+    .row()
+    .text(label('THIS_YEAR', 'Tahun Ini'), 'saldo_period:THIS_YEAR')
+    .text(label('ALL_TIME', 'Semua'), 'saldo_period:ALL_TIME')
+}
+
+function formatSaldoMessage(
+  preset: DatePreset,
+  stats: { totalIncome: number; totalExpenses: number; totalBalance: number }
+): string {
+  const periodLabel = SALDO_PERIOD_LABELS[preset] || 'Bulan Ini'
+  return [
+    `💰 *Ringkasan Saldo (${periodLabel})*`,
+    '',
+    `🟢 *Pemasukan:* ${formatTelegramCurrency(stats.totalIncome)}`,
+    `🔴 *Pengeluaran:* ${formatTelegramCurrency(stats.totalExpenses)}`,
+    `💎 *Saldo Bersih:* ${formatTelegramCurrency(stats.totalBalance)}`,
+  ].join('\n')
+}
+
 function buildReceiptKeyboard(draftId: string): InlineKeyboard {
   return new InlineKeyboard()
     .text('✅ Simpan', `receipt_save:${draftId}`)
@@ -200,7 +266,7 @@ export function createTelegramBot(token: string): Bot {
           `• Kirim foto struk/nota untuk scan otomatis dengan Gemini OCR`,
           '',
           `📌 *Perintah Tersedia:*`,
-          `/saldo — Ringkasan saldo & arus kas bulan ini`,
+          `/saldo — Ringkasan saldo (bisa: \`/saldo 3bulan\`, \`/saldo tahun\`, \`/saldo semua\`)`,
           `/budget — Cek status anggaran per kategori`,
           `/rekap — Rekap transaksi 7 hari terakhir`,
           `/batal — Hapus transaksi terakhir`,
@@ -224,7 +290,7 @@ export function createTelegramBot(token: string): Bot {
     }
   })
 
-  // /saldo command
+  // /saldo command with optional period sub-command & inline keyboard
   bot.command('saldo', async (ctx: Context) => {
     const user = await getLinkedUser(String(ctx.chat?.id || ''))
     if (!user) {
@@ -232,20 +298,16 @@ export function createTelegramBot(token: string): Bot {
       return
     }
 
+    const rawArg = typeof ctx.match === 'string' ? ctx.match : ''
+    const preset = parseSaldoPeriodArg(rawArg)
     const { transactions } = await fetchUserTransactionsAndCategories(user.id)
-    const range = getDateRangeForPreset('THIS_MONTH')
+    const range = getDateRangeForPreset(preset)
     const stats = calculateDashboardStats(transactions, range)
 
-    await ctx.reply(
-      [
-        `💰 *Ringkasan Saldo (Bulan Ini)*`,
-        '',
-        `🟢 *Pemasukan:* ${formatTelegramCurrency(stats.totalIncome)}`,
-        `🔴 *Pengeluaran:* ${formatTelegramCurrency(stats.totalExpenses)}`,
-        `💎 *Saldo Bersih:* ${formatTelegramCurrency(stats.totalBalance)}`,
-      ].join('\n'),
-      { parse_mode: 'Markdown' }
-    )
+    await ctx.reply(formatSaldoMessage(preset, stats), {
+      parse_mode: 'Markdown',
+      reply_markup: buildSaldoKeyboard(preset),
+    })
   })
 
   // /budget command
@@ -398,11 +460,51 @@ export function createTelegramBot(token: string): Bot {
     }
   })
 
-  // Inline Keyboard Callback Handlers for OCR Confirmation
+  // Inline Keyboard Callback Handlers
   bot.on('callback_query:data', async (ctx: Context) => {
     const data = ctx.callbackQuery?.data || ''
-    const [action, draftId] = data.split(':')
+    const [action, param] = data.split(':')
 
+    if (action === 'saldo_period') {
+      const user = await getLinkedUser(String(ctx.chat?.id || ''))
+      if (!user) {
+        await ctx.answerCallbackQuery({ text: 'Akun Telegram belum terhubung.' })
+        return
+      }
+
+      const validPresets: DatePreset[] = [
+        'TODAY',
+        'THIS_WEEK',
+        'THIS_MONTH',
+        'LAST_MONTH',
+        'LAST_3_MONTHS',
+        'THIS_YEAR',
+        'LAST_YEAR',
+        'ALL_TIME',
+      ]
+      const preset: DatePreset = validPresets.includes(param as DatePreset)
+        ? (param as DatePreset)
+        : 'THIS_MONTH'
+
+      const { transactions } = await fetchUserTransactionsAndCategories(user.id)
+      const range = getDateRangeForPreset(preset)
+      const stats = calculateDashboardStats(transactions, range)
+
+      await ctx.answerCallbackQuery({ text: `Periode: ${SALDO_PERIOD_LABELS[preset]}` })
+      try {
+        await ctx.editMessageText(formatSaldoMessage(preset, stats), {
+          parse_mode: 'Markdown',
+          reply_markup: buildSaldoKeyboard(preset),
+        })
+      } catch (err: any) {
+        if (!String(err?.message || '').includes('message is not modified')) {
+          throw err
+        }
+      }
+      return
+    }
+
+    const draftId = param
     if (!draftId || !pendingReceipts.has(draftId)) {
       await ctx.answerCallbackQuery({ text: 'Sesi konfirmasi struk sudah kadaluwarsa.' })
       return
