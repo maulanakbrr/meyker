@@ -11,7 +11,7 @@ import {
 
 // Enums
 export const transactionTypeEnum = pgEnum('transaction_type', ['INCOME', 'EXPENSE'])
-export const transactionSourceEnum = pgEnum('transaction_source', ['WEB', 'WHATSAPP', 'IMPORT', 'RECURRING'])
+export const transactionSourceEnum = pgEnum('transaction_source', ['WEB', 'TELEGRAM', 'IMPORT', 'RECURRING'])
 export const paymentMethodEnum = pgEnum('payment_method', [
   'CASH',
   'BANK_TRANSFER',
@@ -33,13 +33,14 @@ export const profiles = pgTable(
     email: text('email').notNull(),
     fullName: text('full_name'),
     avatarUrl: text('avatar_url'),
-    phoneNumber: text('phone_number').unique(),
     googleSheetsId: text('google_sheets_id'),
+    telegramChatId: text('telegram_chat_id').unique(),
+    telegramUsername: text('telegram_username'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
-    index('idx_profiles_phone').on(table.phoneNumber),
+    index('idx_profiles_telegram').on(table.telegramChatId),
   ]
 )
 
@@ -118,7 +119,8 @@ export const transactions = pgTable(
     transactionDate: timestamp('transaction_date', { withTimezone: true }).notNull(),
     paymentMethod: paymentMethodEnum('payment_method').default('CASH').notNull(),
     note: text('note'),
-    source: transactionSourceEnum('source').default('WEB').notNull(), // WEB | WHATSAPP | IMPORT
+    tags: text('tags').array(),
+    source: transactionSourceEnum('source').default('WEB').notNull(), // WEB | TELEGRAM | IMPORT | RECURRING
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },

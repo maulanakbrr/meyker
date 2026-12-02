@@ -3,7 +3,7 @@ import {
   Tag,
   Download,
   Plus,
-  MessageSquare,
+  Send,
   Scan,
   FileSpreadsheet,
   PieChart,
@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   MoreHorizontal,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover'
@@ -26,13 +27,14 @@ interface DashboardControlsProps {
   onOpenCategoryModal?: () => void
   onOpenExportModal?: () => void
   onOpenAddTxModal?: () => void
-  onOpenWhatsAppModal?: () => void
+  onOpenTelegramModal?: () => void
   onOpenReceiptModal?: () => void
   onOpenBankImportModal?: () => void
   onOpenBudgetModal?: () => void
   onOpenSavingsGoalModal?: () => void
   onOpenRecurringModal?: () => void
   onOpenGoogleSheetsModal?: () => void
+  onOpenAIAdvisorModal?: () => void
 }
 
 export function DashboardControls({
@@ -41,13 +43,14 @@ export function DashboardControls({
   onOpenCategoryModal,
   onOpenExportModal,
   onOpenAddTxModal,
-  onOpenWhatsAppModal,
+  onOpenTelegramModal,
   onOpenReceiptModal,
   onOpenBankImportModal,
   onOpenBudgetModal,
   onOpenSavingsGoalModal,
   onOpenRecurringModal,
   onOpenGoogleSheetsModal,
+  onOpenAIAdvisorModal,
 }: DashboardControlsProps) {
   const [dataSyncOpen, setDataSyncOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -56,13 +59,14 @@ export function DashboardControls({
   const handleOpenCategory = onOpenCategoryModal ?? (() => modalStore.openModal('CATEGORY_MANAGEMENT'))
   const handleOpenExport = onOpenExportModal ?? (() => modalStore.openModal('EXPORT'))
   const handleOpenAddTx = onOpenAddTxModal ?? (() => modalStore.openModal('ADD_TRANSACTION'))
-  const handleOpenWhatsApp = onOpenWhatsAppModal ?? (() => modalStore.openModal('WHATSAPP_SETTINGS'))
+  const handleOpenTelegram = onOpenTelegramModal ?? (() => modalStore.openModal('TELEGRAM_SETTINGS'))
   const handleOpenReceipt = onOpenReceiptModal ?? (() => modalStore.openModal('RECEIPT_UPLOAD'))
   const handleOpenBankImport = onOpenBankImportModal ?? (() => modalStore.openModal('BANK_IMPORT'))
   const handleOpenBudget = onOpenBudgetModal ?? (() => modalStore.openModal('CATEGORY_BUDGET'))
   const handleOpenSavingsGoal = onOpenSavingsGoalModal ?? (() => modalStore.openSavingsGoal('CREATE'))
   const handleOpenRecurring = onOpenRecurringModal ?? (() => modalStore.openRecurring())
   const handleOpenGoogleSheets = onOpenGoogleSheetsModal ?? (() => modalStore.openModal('GOOGLE_SHEETS'))
+  const handleOpenAIAdvisor = onOpenAIAdvisorModal ?? (() => modalStore.openModal('AI_ADVISOR'))
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 sm:p-5 rounded-2xl border border-white/10">
@@ -173,14 +177,14 @@ export function DashboardControls({
                 type="button"
                 onClick={() => {
                   setMoreOpen(false)
-                  handleOpenWhatsApp()
+                  handleOpenTelegram()
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors text-left cursor-pointer"
               >
-                <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Send className="w-4 h-4 text-sky-400 shrink-0" />
                 <div className="flex flex-col">
-                  <span>WhatsApp AI</span>
-                  <span className="text-[10px] text-gray-500 font-normal">Configure linked phone</span>
+                  <span>Telegram Bot</span>
+                  <span className="text-[10px] text-gray-500 font-normal">Connect & automate via chat</span>
                 </div>
               </button>
 
@@ -234,7 +238,18 @@ export function DashboardControls({
           </PopoverContent>
         </Popover>
 
-        {/* 3. Direct Quick Input: Scan Receipt */}
+        {/* 3. Direct Quick Input: AI Advisor */}
+        <Button
+          onClick={handleOpenAIAdvisor}
+          variant="outline"
+          size="sm"
+          leftIcon={<Sparkles className="w-3.5 h-3.5 text-violet-400" />}
+          className="bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 border-violet-500/30 h-9 text-xs"
+        >
+          AI Advisor
+        </Button>
+
+        {/* 4. Direct Quick Input: Scan Receipt */}
         <Button
           onClick={handleOpenReceipt}
           variant="outline"

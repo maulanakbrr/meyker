@@ -15,7 +15,7 @@ describe('DashboardControls', () => {
         onOpenCategoryModal={vi.fn()}
         onOpenExportModal={vi.fn()}
         onOpenAddTxModal={vi.fn()}
-        onOpenWhatsAppModal={vi.fn()}
+        onOpenTelegramModal={vi.fn()}
         onOpenReceiptModal={vi.fn()}
         onOpenBankImportModal={vi.fn()}
       />
@@ -28,13 +28,14 @@ describe('DashboardControls', () => {
     const handleOpenCat = vi.fn()
     const handleOpenExport = vi.fn()
     const handleOpenAddTx = vi.fn()
-    const handleOpenWhatsApp = vi.fn()
+    const handleOpenTelegram = vi.fn()
     const handleOpenReceipt = vi.fn()
     const handleOpenBankImport = vi.fn()
     const handleOpenGoogleSheets = vi.fn()
     const handleOpenRecurring = vi.fn()
     const handleOpenBudget = vi.fn()
     const handleOpenSavingsGoal = vi.fn()
+    const handleOpenAIAdvisor = vi.fn()
 
     render(
       <DashboardControls
@@ -43,17 +44,21 @@ describe('DashboardControls', () => {
         onOpenCategoryModal={handleOpenCat}
         onOpenExportModal={handleOpenExport}
         onOpenAddTxModal={handleOpenAddTx}
-        onOpenWhatsAppModal={handleOpenWhatsApp}
+        onOpenTelegramModal={handleOpenTelegram}
         onOpenReceiptModal={handleOpenReceipt}
         onOpenBankImportModal={handleOpenBankImport}
         onOpenGoogleSheetsModal={handleOpenGoogleSheets}
         onOpenRecurringModal={handleOpenRecurring}
         onOpenBudgetModal={handleOpenBudget}
         onOpenSavingsGoalModal={handleOpenSavingsGoal}
+        onOpenAIAdvisorModal={handleOpenAIAdvisor}
       />
     )
 
     // Direct Buttons
+    fireEvent.click(screen.getByRole('button', { name: /ai advisor/i }))
+    expect(handleOpenAIAdvisor).toHaveBeenCalledTimes(1)
+
     fireEvent.click(screen.getByRole('button', { name: /scan receipt/i }))
     expect(handleOpenReceipt).toHaveBeenCalledTimes(1)
 
@@ -79,8 +84,8 @@ describe('DashboardControls', () => {
     expect(handleOpenCat).toHaveBeenCalledTimes(1)
 
     fireEvent.click(screen.getByRole('button', { name: /more/i }))
-    fireEvent.click(screen.getByText(/^whatsapp ai$/i))
-    expect(handleOpenWhatsApp).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByText(/^telegram bot$/i))
+    expect(handleOpenTelegram).toHaveBeenCalledTimes(1)
 
     fireEvent.click(screen.getByRole('button', { name: /more/i }))
     fireEvent.click(screen.getByText(/^recurring rules$/i))

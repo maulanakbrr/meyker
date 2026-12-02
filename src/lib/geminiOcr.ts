@@ -156,7 +156,7 @@ async function runGeminiOcr(base64Data: string, mimeType: string): Promise<Extra
         categoryHint: parsed.categoryHint || 'Miscellaneous',
         merchantName: parsed.merchantName || undefined,
         paymentMethod: sanitizePaymentMethod(parsed.paymentMethod),
-        note: parsed.note || (parsed.merchantName ? `Purchase at ${parsed.merchantName}` : 'WhatsApp Receipt Entry'),
+        note: parsed.note || (parsed.merchantName ? `Purchase at ${parsed.merchantName}` : 'Receipt Entry'),
         transactionDate: parsed.transactionDate || undefined,
         rawJsonResponse: cleanJsonText,
         ocrEngine: 'GEMINI',

@@ -13,7 +13,7 @@ import { TransactionList } from '../components/dashboard/TransactionList'
 import { AddTransactionModal } from '../components/dashboard/AddTransactionModal'
 import { CategoryManagementModal } from '../components/dashboard/CategoryManagementModal'
 import { ExportModal } from '../components/dashboard/ExportModal'
-import { WhatsAppSettingsModal } from '../components/dashboard/WhatsAppSettingsModal'
+import { TelegramSettingsModal } from '../components/dashboard/TelegramSettingsModal'
 import { ReceiptUploadModal } from '../components/dashboard/ReceiptUploadModal'
 import { BankStatementImportModal } from '../components/dashboard/BankStatementImportModal'
 import { CategoryBudgetCard } from '../components/dashboard/CategoryBudgetCard'
@@ -24,6 +24,7 @@ import { GoogleSheetsSyncModal } from '../components/dashboard/GoogleSheetsSyncM
 import { supabase } from '../lib/supabase'
 import { RecurringTransactionCard } from '../components/dashboard/RecurringTransactionCard'
 import { RecurringTransactionModal } from '../components/dashboard/RecurringTransactionModal'
+import { AIAdvisorModal } from '../components/dashboard/AIAdvisorModal'
 
 import { useModalStore } from '../stores'
 
@@ -163,15 +164,19 @@ export function DashboardPage() {
         }}
       />
 
-      <WhatsAppSettingsModal
-        isOpen={modalStore.activeModal === 'WHATSAPP_SETTINGS' || dashboard.showWhatsAppModal}
+      <TelegramSettingsModal
+        isOpen={modalStore.activeModal === 'TELEGRAM_SETTINGS' || dashboard.showTelegramModal}
         onClose={() => {
           modalStore.closeModal()
-          dashboard.setShowWhatsAppModal(false)
+          dashboard.setShowTelegramModal(false)
         }}
-        currentPhoneNumber={dashboard.userPhoneNumber}
+        telegramChatId={dashboard.telegramChatId}
+        telegramUsername={dashboard.telegramUsername}
         userId={dashboard.user.id}
-        onPhoneUpdated={(newPhone) => dashboard.setUserPhoneNumber(newPhone)}
+        onTelegramUpdated={(chatId, username) => {
+          dashboard.setTelegramChatId(chatId)
+          dashboard.setTelegramUsername(username)
+        }}
       />
 
       <BankStatementImportModal
@@ -232,6 +237,15 @@ export function DashboardPage() {
         targetRule={modalStore.activeModal === 'RECURRING_TRANSACTION' ? modalStore.targetRule : dashboard.targetEditRule}
         onSubmit={dashboard.handleCreateRecurringRule}
         onUpdate={dashboard.handleUpdateRecurringRule}
+      />
+
+      <AIAdvisorModal
+        isOpen={modalStore.activeModal === 'AI_ADVISOR'}
+        onClose={() => modalStore.closeModal()}
+        transactions={dashboard.transactions}
+        categories={dashboard.categories}
+        recurringRules={dashboard.recurringRules}
+        savingsGoals={dashboard.savingsGoals}
       />
     </div>
   )

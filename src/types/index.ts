@@ -1,5 +1,5 @@
 export type TransactionType = 'INCOME' | 'EXPENSE'
-export type TransactionSource = 'WEB' | 'WHATSAPP' | 'IMPORT' | 'RECURRING'
+export type TransactionSource = 'WEB' | 'TELEGRAM' | 'IMPORT' | 'RECURRING'
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'CREDIT_CARD' | 'E_WALLET'
 export type RecurringFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
@@ -55,6 +55,7 @@ export interface Transaction {
   transactionDate: string // ISO string date
   paymentMethod: PaymentMethod
   note?: string | null
+  tags?: string[]
   source: TransactionSource
   createdAt?: string
   updatedAt?: string
@@ -94,5 +95,6 @@ export interface UserProfile {
   email: string
   fullName?: string
   avatarUrl?: string
-  phoneNumber?: string | null
+  telegramChatId?: string | null
+  telegramUsername?: string | null
 }

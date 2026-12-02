@@ -129,12 +129,13 @@ export function useDashboard() {
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('phone_number, google_sheets_id')
+        .select('telegram_chat_id, telegram_username, google_sheets_id')
         .eq('id', userId)
         .maybeSingle()
 
       if (profileData) {
-        auth.setUserPhoneNumber(profileData.phone_number)
+        auth.setTelegramChatId(profileData.telegram_chat_id || null)
+        auth.setTelegramUsername(profileData.telegram_username || null)
         auth.setGoogleSheetsId(profileData.google_sheets_id || null)
       }
 
@@ -159,6 +160,7 @@ export function useDashboard() {
         transactionDate: form.date,
         paymentMethod: form.paymentMethod,
         note: form.note,
+        tags: form.tags,
         userId: auth.user?.id,
         isDemoMode: auth.isDemoMode,
       })
@@ -307,8 +309,10 @@ export function useDashboard() {
     loadingAuth: auth.loadingAuth,
     signOut: auth.signOut,
     isDemoMode: auth.isDemoMode,
-    userPhoneNumber: auth.userPhoneNumber,
-    setUserPhoneNumber: auth.setUserPhoneNumber,
+    telegramChatId: auth.telegramChatId,
+    setTelegramChatId: auth.setTelegramChatId,
+    telegramUsername: auth.telegramUsername,
+    setTelegramUsername: auth.setTelegramUsername,
     googleSheetsId: auth.googleSheetsId,
     setGoogleSheetsId: auth.setGoogleSheetsId,
 
@@ -348,8 +352,8 @@ export function useDashboard() {
     setShowCatModal: (show: boolean) => (show ? modal.openModal('CATEGORY_MANAGEMENT') : modal.closeModal()),
     showExportModal: modal.activeModal === 'EXPORT',
     setShowExportModal: (show: boolean) => (show ? modal.openModal('EXPORT') : modal.closeModal()),
-    showWhatsAppModal: modal.activeModal === 'WHATSAPP_SETTINGS',
-    setShowWhatsAppModal: (show: boolean) => (show ? modal.openModal('WHATSAPP_SETTINGS') : modal.closeModal()),
+    showTelegramModal: modal.activeModal === 'TELEGRAM_SETTINGS',
+    setShowTelegramModal: (show: boolean) => (show ? modal.openModal('TELEGRAM_SETTINGS') : modal.closeModal()),
     showReceiptModal: modal.activeModal === 'RECEIPT_UPLOAD',
     setShowReceiptModal: (show: boolean) => (show ? modal.openModal('RECEIPT_UPLOAD') : modal.closeModal()),
     showBankImportModal: modal.activeModal === 'BANK_IMPORT',

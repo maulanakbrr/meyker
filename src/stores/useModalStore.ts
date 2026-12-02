@@ -5,13 +5,14 @@ export type ModalType =
   | 'ADD_TRANSACTION'
   | 'CATEGORY_MANAGEMENT'
   | 'EXPORT'
-  | 'WHATSAPP_SETTINGS'
+  | 'TELEGRAM_SETTINGS'
   | 'RECEIPT_UPLOAD'
   | 'BANK_IMPORT'
   | 'CATEGORY_BUDGET'
   | 'SAVINGS_GOAL'
   | 'RECURRING_TRANSACTION'
   | 'GOOGLE_SHEETS'
+  | 'AI_ADVISOR'
   | null
 
 export interface ModalPayload {
