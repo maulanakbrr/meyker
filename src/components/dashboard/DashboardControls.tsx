@@ -3,7 +3,7 @@ import {
   Tag,
   Download,
   Plus,
-  MessageSquare,
+  Send,
   Scan,
   FileSpreadsheet,
   PieChart,
@@ -26,7 +26,7 @@ interface DashboardControlsProps {
   onOpenCategoryModal?: () => void
   onOpenExportModal?: () => void
   onOpenAddTxModal?: () => void
-  onOpenWhatsAppModal?: () => void
+  onOpenTelegramModal?: () => void
   onOpenReceiptModal?: () => void
   onOpenBankImportModal?: () => void
   onOpenBudgetModal?: () => void
@@ -41,7 +41,7 @@ export function DashboardControls({
   onOpenCategoryModal,
   onOpenExportModal,
   onOpenAddTxModal,
-  onOpenWhatsAppModal,
+  onOpenTelegramModal,
   onOpenReceiptModal,
   onOpenBankImportModal,
   onOpenBudgetModal,
@@ -56,7 +56,7 @@ export function DashboardControls({
   const handleOpenCategory = onOpenCategoryModal ?? (() => modalStore.openModal('CATEGORY_MANAGEMENT'))
   const handleOpenExport = onOpenExportModal ?? (() => modalStore.openModal('EXPORT'))
   const handleOpenAddTx = onOpenAddTxModal ?? (() => modalStore.openModal('ADD_TRANSACTION'))
-  const handleOpenWhatsApp = onOpenWhatsAppModal ?? (() => modalStore.openModal('WHATSAPP_SETTINGS'))
+  const handleOpenTelegram = onOpenTelegramModal ?? (() => modalStore.openModal('TELEGRAM_SETTINGS'))
   const handleOpenReceipt = onOpenReceiptModal ?? (() => modalStore.openModal('RECEIPT_UPLOAD'))
   const handleOpenBankImport = onOpenBankImportModal ?? (() => modalStore.openModal('BANK_IMPORT'))
   const handleOpenBudget = onOpenBudgetModal ?? (() => modalStore.openModal('CATEGORY_BUDGET'))
@@ -173,14 +173,14 @@ export function DashboardControls({
                 type="button"
                 onClick={() => {
                   setMoreOpen(false)
-                  handleOpenWhatsApp()
+                  handleOpenTelegram()
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-300 hover:text-white hover:bg-gray-900 rounded-lg transition-colors text-left cursor-pointer"
               >
-                <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Send className="w-4 h-4 text-sky-400 shrink-0" />
                 <div className="flex flex-col">
-                  <span>WhatsApp AI</span>
-                  <span className="text-[10px] text-gray-500 font-normal">Configure linked phone</span>
+                  <span>Telegram Bot</span>
+                  <span className="text-[10px] text-gray-500 font-normal">Connect & automate via chat</span>
                 </div>
               </button>
 

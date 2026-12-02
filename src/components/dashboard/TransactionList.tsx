@@ -1,4 +1,4 @@
-import { Search, Tag, Trash2, MessageSquare, X } from 'lucide-react'
+import { Search, Tag, Trash2, Send } from 'lucide-react'
 import { formatCurrency } from '../../lib/utils'
 import type { Transaction, Category } from '../../types'
 import { Button } from '../ui/button'
@@ -195,9 +195,9 @@ export function TransactionList({
                     <span className="text-gray-400 capitalize">{tx.paymentMethod.replace('_', ' ')}</span>
                   </td>
                   <td className="py-3.5 px-4">
-                    {tx.source === 'WHATSAPP' ? (
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                        <MessageSquare className="w-3 h-3" /> WHATSAPP
+                    {tx.source === 'TELEGRAM' ? (
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/30">
+                        <Send className="w-3 h-3" /> TELEGRAM
                       </span>
                     ) : (
                       <span className="text-[10px] uppercase font-bold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
