@@ -269,4 +269,82 @@ describe('telegramBotService', () => {
 
     expect(outgoing.some((o) => o.method === 'editMessageText' && o.payload.text.includes('3 Bulan Terakhir'))).toBe(true)
   })
+
+  it('handles /advisor command and replies with AI Financial Advisor summary', async () => {
+    const { bot, outgoing } = createTestBot()
+    const nowIso = new Date().toISOString()
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'profiles') {
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: { id: 'user-uuid-123', full_name: 'Akbar', email: 'akbar@example.com' },
+                error: null,
+              }),
+            }),
+          }),
+        }
+      }
+      if (table === 'categories') {
+        return {
+          select: vi.fn().mockReturnValue({
+            or: vi.fn().mockResolvedValue({
+              data: [{ id: 'cat-1', name: 'Food', type: 'EXPENSE', icon: 'Tag', color: '#fff', is_default: true }],
+              error: null,
+            }),
+          }),
+        }
+      }
+      if (table === 'transactions') {
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              order: vi.fn().mockResolvedValue({
+                data: [
+                  {
+                    id: 'tx-1',
+                    user_id: 'user-uuid-123',
+                    category_id: 'cat-1',
+                    amount: '150000',
+                    type: 'EXPENSE',
+                    transaction_date: nowIso,
+                    payment_method: 'CASH',
+                    note: 'Lunch',
+                    tags: ['food'],
+                    source: 'TELEGRAM',
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        }
+      }
+      if (table === 'recurring_transactions' || table === 'savings_goals') {
+        return {
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockResolvedValue({ data: [], error: null }),
+          }),
+        }
+      }
+      return {}
+    })
+
+    await bot.handleUpdate({
+      update_id: 6,
+      message: {
+        message_id: 15,
+        date: 1700000005,
+        chat: { id: 999888, type: 'private', first_name: 'Akbar' },
+        from: { id: 999888, is_bot: false, first_name: 'Akbar' },
+        text: '/advisor',
+        entities: [{ offset: 0, length: 8, type: 'bot_command' }],
+      },
+    })
+
+    expect(outgoing.some((o) => o.payload.text.includes('Meyker AI Financial Advisor'))).toBe(true)
+    expect(outgoing.some((o) => o.payload.text.includes('Health Score:'))).toBe(true)
+  })
 })
