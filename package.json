@@ -16,7 +16,8 @@
     "test:ui": "vitest --ui",
     "test:report": "vitest run --reporter=html",
     "test:preview": "vite preview --outDir html",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "graph:update": "node .agents/skills/graphify/scripts/build-graph.mjs"
   },
   "keywords": [],
   "author": "",

@@ -24,4 +24,7 @@ coverage/
 *.traineddata
 *.traineddata.gz
 
+# Graphify Generated Codebase Graph
+graphify-out/
+
 
